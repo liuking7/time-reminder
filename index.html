@@ -42,6 +42,12 @@
       display: flex;
       gap: 10px;
       align-items: center;
+      flex-wrap: wrap;
+    }
+    .input-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
     input[type="number"] {
       width: 80px;
@@ -88,15 +94,19 @@
     </div>
 
     <div class="row">
-      <label>设置多少时间之后提醒：</label>
+      <label>设置多少时间之后提醒（时 / 分 / 秒）：</label>
       <div class="inputs">
-        <div>
+        <div class="input-block">
           <input type="number" id="hours" min="0" value="0" />
-          <div style="font-size:12px;color:#666;text-align:center;">小时</div>
+          <div style="font-size:12px;color:#666;">小时</div>
         </div>
-        <div>
+        <div class="input-block">
           <input type="number" id="minutes" min="0" value="0" />
-          <div style="font-size:12px;color:#666;text-align:center;">分钟</div>
+          <div style="font-size:12px;color:#666;">分钟</div>
+        </div>
+        <div class="input-block">
+          <input type="number" id="seconds" min="0" value="0" />
+          <div style="font-size:12px;color:#666;">秒</div>
         </div>
       </div>
     </div>
@@ -138,6 +148,7 @@
 
     const hoursInput = document.getElementById("hours");
     const minutesInput = document.getElementById("minutes");
+    const secondsInput = document.getElementById("seconds");
     const targetTimeEl = document.getElementById("target-time");
     const setBtn = document.getElementById("set-btn");
 
@@ -146,19 +157,26 @@
     setBtn.addEventListener("click", function () {
       const h = parseInt(hoursInput.value || "0", 10);
       const m = parseInt(minutesInput.value || "0", 10);
+      const s = parseInt(secondsInput.value || "0", 10);
 
-      if (isNaN(h) || isNaN(m) || (h === 0 && m === 0)) {
-        alert("请输入大于 0 的小时或分钟数");
+      if ([h, m, s].some(v => isNaN(v))) {
+        alert("请输入合法的数字（时、分、秒）");
         return;
       }
 
-      if (h < 0 || m < 0) {
-        alert("小时和分钟不能为负数");
+      if (h < 0 || m < 0 || s < 0) {
+        alert("小时、分钟、秒都不能为负数");
+        return;
+      }
+
+      if (h === 0 && m === 0 && s === 0) {
+        alert("时、分、秒不能全为 0，请至少设置一个大于 0");
         return;
       }
 
       const now = new Date();
-      const addMs = (h * 60 + m) * 60 * 1000;
+      const addSeconds = h * 3600 + m * 60 + s;
+      const addMs = addSeconds * 1000;
       const target = new Date(now.getTime() + addMs);
 
       targetTimeEl.textContent = formatDateTime(target);
@@ -178,13 +196,12 @@
       // 设置新的提醒
       reminderTimerId = setTimeout(function () {
         alert("时间到了！现在是：" + formatDateTime(new Date()));
-        // 尝试轻微震动（部分手机支持）
         if ("vibrate" in navigator) {
           navigator.vibrate(200);
         }
       }, diff);
 
-      alert("提醒已设置，将在 " + h + " 小时 " + m + " 分钟后触发。");
+      alert("提醒已设置，将在 " + h + " 小时 " + m + " 分钟 " + s + " 秒后触发。");
     });
   </script>
 </body>
